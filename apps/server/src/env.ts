@@ -40,7 +40,11 @@ const schema = z.object({
 export type Env = z.infer<typeof schema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
-  const parsed = schema.safeParse(source);
+  // Blank values in .env (e.g. `DISCORD_WEBHOOK_URL=`) mean "not set".
+  const cleaned = Object.fromEntries(
+    Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ''),
+  );
+  const parsed = schema.safeParse(cleaned);
   if (!parsed.success) {
     console.error('Invalid environment:', parsed.error.flatten().fieldErrors);
     throw new Error('Invalid environment variables');

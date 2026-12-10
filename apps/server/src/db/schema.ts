@@ -27,7 +27,9 @@ const pk = () => uuid('id').primaryKey().defaultRandom();
 
 // ---------------------------------------------------------------- accounts
 
-export const users = pgTable('users', {
+export const users = pgTable(
+  'users',
+  {
   id: pk(),
   email: text('email').unique(),
   discordId: text('discord_id').unique(),
@@ -42,7 +44,9 @@ export const users = pgTable('users', {
   anonymousOnTracker: boolean('anonymous_on_tracker').notNull().default(false),
   deletedAt: ts('deleted_at'),
   createdAt: createdAt(),
-});
+  },
+  (t) => [uniqueIndex('users_name_uniq').on(sql`lower(${t.displayName})`)],
+);
 
 export const sessions = pgTable(
   'sessions',

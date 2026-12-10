@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- zod-validated bodies of varying shape */
+import { createRng } from '@relic/engine';
 import type { FastifyInstance } from 'fastify';
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -240,7 +241,7 @@ export function adminSeasonRoutes(app: FastifyInstance, ctx: AppCtx): void {
         tx,
         season,
         body.kind,
-        Math.random(),
+        createRng(`${season.seed}:admin-event:${clock.now().getTime()}`).next(),
         clock.now(),
         body.startsAt,
       );

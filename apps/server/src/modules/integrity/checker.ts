@@ -86,13 +86,11 @@ export async function checkAndPause(
   ctx.log.error({ failed }, message);
   await withTx(ctx.db, async (tx) => {
     await tx.insert(alerts).values({ kind: 'invariant', message, data: { failed } });
-    await tx
-      .insert(auditLog)
-      .values({
-        action: 'season.auto_pause',
-        target: seasonId,
-        data: { failed: failed.map((f) => f.name) },
-      });
+    await tx.insert(auditLog).values({
+      action: 'season.auto_pause',
+      target: seasonId,
+      data: { failed: failed.map((f) => f.name) },
+    });
     const [s] = await tx.select().from(seasons).where(eq(seasons.id, seasonId)).for('update');
     if (s && ['live', 'ritual', 'registration'].includes(s.status)) {
       await tx

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env src/db/migrate-cli.ts",
-    "seed:dev": "tsx --env-file-if-exists=../../.env src/scripts/seed-dev.ts"
+    "seed:dev": "tsx --env-file-if-exists=../../.env src/scripts/seed-dev.ts",
+    "e2e:serve": "tsx src/scripts/e2e-server.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

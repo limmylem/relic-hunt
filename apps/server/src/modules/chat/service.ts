@@ -93,12 +93,10 @@ export async function report(
   }
   if (!target) throw conflict('Nothing to report');
   if (target === user.id) throw conflict('You cannot report yourself');
-  await tx
-    .insert(reports)
-    .values({
-      reporterUserId: user.id,
-      targetUserId: target,
-      messageId: body.messageId ?? null,
-      reason: body.reason,
-    });
+  await tx.insert(reports).values({
+    reporterUserId: user.id,
+    targetUserId: target,
+    messageId: body.messageId ?? null,
+    reason: body.reason,
+  });
 }

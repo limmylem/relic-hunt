@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink-950: #120f1c;
+  --color-ink-900: #1a1627;
+  --color-ink-800: #242036;
+  --color-ink-700: #322c48;
+  --color-ink-600: #463e63;
+  --color-parchment-100: #f4efe6;
+  --color-parchment-300: #d8cfbf;
+  --color-mist-400: #b9b2c9;
+  --color-mist-500: #8e86a3;
+  --color-gold-400: #f5b83d;
+  --color-gold-500: #e09e1f;
+  --color-ember-500: #e0603a;
+  --color-moss-500: #5fae7a;
+  --color-sky-400: #6fb2e6;
+  --font-display: 'Georgia', 'DejaVu Serif', serif;
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-400);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-ink-700 bg-ink-900/80 p-4;
+}
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-gold-400 text-ink-950 hover:bg-gold-500;
+}
+@utility btn-ghost {
+  @apply btn border border-ink-600 text-parchment-100 hover:bg-ink-800;
+}
+@utility btn-danger {
+  @apply btn border border-ember-500/60 text-ember-500 hover:bg-ember-500/10;
+}
+@utility input {
+  @apply min-h-10 w-full rounded-xl border border-ink-600 bg-ink-950 px-3 py-2 text-sm text-parchment-100 placeholder:text-mist-500;
+}
+@utility label {
+  @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-mist-400;
+}
+@utility chip {
+  @apply inline-flex items-center rounded-full border border-ink-600 px-2 py-0.5 text-xs text-mist-400;
+}

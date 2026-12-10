@@ -3,4 +3,4 @@ packages:
   - packages/*
 onlyBuiltDependencies:
   - esbuild
-  - "@resvg/resvg-js"
+  - '@resvg/resvg-js'

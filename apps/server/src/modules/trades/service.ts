@@ -331,16 +331,14 @@ export async function giftItem(
     holder.player(other.player.id),
   );
   await assertCapacity(tx, pc.season.id, holder.player(other.player.id), other.player.capacity);
-  await tx
-    .insert(gifts)
-    .values({
-      seasonId: pc.season.id,
-      fromPlayerId: pc.player.id,
-      toPlayerId: other.player.id,
-      itemKey,
-      qty,
-      instanceId: line!.instanceId ?? null,
-      createdAt: now,
-    });
+  await tx.insert(gifts).values({
+    seasonId: pc.season.id,
+    fromPlayerId: pc.player.id,
+    toPlayerId: other.player.id,
+    itemKey,
+    qty,
+    instanceId: line!.instanceId ?? null,
+    createdAt: now,
+  });
   return { toUserId: other.user.id };
 }

@@ -98,17 +98,15 @@ export function ritualRoutes(app: FastifyInstance, ctx: AppCtx): void {
       if (!spent) throw conflict('Not enough energy');
       await saveEnergy(tx, pc.player.id, spent);
       const text = clueText(seasonDef(pc.season).idx, recipe);
-      await tx
-        .insert(clues)
-        .values({
-          seasonId: pc.season.id,
-          kind: 'hint',
-          ...text,
-          revealsRecipe: recipe.output,
-          playerId: pc.player.id,
-          publishAt: now,
-          publishedAt: now,
-        });
+      await tx.insert(clues).values({
+        seasonId: pc.season.id,
+        kind: 'hint',
+        ...text,
+        revealsRecipe: recipe.output,
+        playerId: pc.player.id,
+        publishAt: now,
+        publishedAt: now,
+      });
       return text;
     });
   });

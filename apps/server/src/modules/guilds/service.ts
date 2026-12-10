@@ -256,16 +256,14 @@ export async function vaultMove(
   if (instanceId) await moveInstance(tx, lctx, { instanceId, from, to });
   else await moveStack(tx, lctx, { from, to, item: itemKey, qty });
   if (dir === 'withdraw') await assertCapacity(tx, pc.season.id, me, pc.player.capacity);
-  await tx
-    .insert(guildVaultEntries)
-    .values({
-      guildId: m.guildId,
-      playerId: pc.player.id,
-      itemKey,
-      instanceId,
-      qty: dir === 'deposit' ? qty : -qty,
-      createdAt: now,
-    });
+  await tx.insert(guildVaultEntries).values({
+    guildId: m.guildId,
+    playerId: pc.player.id,
+    itemKey,
+    instanceId,
+    qty: dir === 'deposit' ? qty : -qty,
+    createdAt: now,
+  });
   return m.guildId;
 }
 

@@ -303,17 +303,15 @@ export async function finishSeason(
       .insert(userCosmetics)
       .values({ userId: outcome.winner.userId, cosmeticId: winnerCos, source: 'season_win' })
       .onConflictDoNothing();
-    await tx
-      .insert(hallOfFame)
-      .values({
-        seasonId: season.id,
-        userId: outcome.winner.userId,
-        displayName: outcome.winner.name,
-        kind: 'winner',
-        role: outcome.winner.role,
-        guildName: outcome.winner.guildName,
-        createdAt: at,
-      });
+    await tx.insert(hallOfFame).values({
+      seasonId: season.id,
+      userId: outcome.winner.userId,
+      displayName: outcome.winner.name,
+      kind: 'winner',
+      role: outcome.winner.role,
+      guildName: outcome.winner.guildName,
+      createdAt: at,
+    });
     await tx
       .insert(achievements)
       .values({
@@ -336,16 +334,14 @@ export async function finishSeason(
         })
         .onConflictDoNothing();
       if (c.playerId !== outcome.winner.playerId) {
-        await tx
-          .insert(hallOfFame)
-          .values({
-            seasonId: season.id,
-            userId: c.userId,
-            displayName: c.name,
-            kind: 'contributor',
-            role: c.role,
-            createdAt: at,
-          });
+        await tx.insert(hallOfFame).values({
+          seasonId: season.id,
+          userId: c.userId,
+          displayName: c.name,
+          kind: 'contributor',
+          role: c.role,
+          createdAt: at,
+        });
       }
     }
   }

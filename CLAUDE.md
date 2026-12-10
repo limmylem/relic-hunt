@@ -58,7 +58,7 @@ Server integration tests use `TEST_DATABASE_URL` (default
 - **Transactions.** State changes run in `withTx()` (`apps/server/src/db/tx.ts`).
   Lock rows with `FOR UPDATE` in a stable order (by holder, then item key) to
   avoid deadlocks. Mutating requests must send an `Idempotency-Key` header;
-  `idempotent()` stores the response in the same transaction.
+  `mutate()` (`apps/server/src/lib/http.ts`) stores the response in the same transaction.
 - **Ledger.** Double-entry: each movement writes a debit and a credit row
   sharing a `tx_id`. System holders (`sys:*`) are sources and sinks and keep no
   stack rows. Holders are strings: `p:<playerId>`, `g:<guildId>`,

@@ -99,7 +99,9 @@ export function EventsPanel({ events }: { events: WorldEvent[] }) {
             <p className="text-xs text-mist-500">
               {e.active
                 ? `ends in ${duration(new Date(e.endsAt).getTime() - now)}`
-                : `starts in ${duration(new Date(e.startsAt).getTime() - now)}`}
+                : new Date(e.startsAt).getTime() <= now
+                  ? 'starting now'
+                  : `starts in ${duration(new Date(e.startsAt).getTime() - now)}`}
             </p>
           </li>
         ))}

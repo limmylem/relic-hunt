@@ -30,7 +30,9 @@ export function Chat() {
     { invalidate: [], success: 'Reported. A moderator will review it.' },
   );
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [q.data]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [q.data]);
   const muted = me.data?.user?.mutedUntil && new Date(me.data.user.mutedUntil) > new Date();
 
   return (

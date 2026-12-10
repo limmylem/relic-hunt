@@ -233,7 +233,8 @@ export async function recipesView(
     items: def.items,
     recipes: visibleRecipes(def, role, revealed).map((r) => ({
       ...r,
-      revealed: revealed.has(r.output),
+      // Your own role's recipes are always known; others need a clue or hint.
+      revealed: revealed.has(r.output) || (role !== null && r.role === role),
     })),
     rareSources: def.rareSources,
   };

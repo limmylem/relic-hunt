@@ -12,7 +12,7 @@ export function clueText(idx: SeasonIndex, r: Recipe): { title: string; body: st
   const inputs = r.inputs.map((i) => `${i.qty} × ${idx.items.get(i.item)!.name}`).join(', ');
   return {
     title: `The secret of the ${name}`,
-    body: `A ${role} can make the ${name} from ${inputs}.`,
+    body: `${/^[AEIOU]/.test(role) ? 'An' : 'A'} ${role} can make the ${name} from ${inputs}.`,
   };
 }
 

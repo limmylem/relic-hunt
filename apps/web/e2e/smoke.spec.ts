@@ -86,3 +86,33 @@ test('sign up, join, gather, craft view and trade', async ({ browser }) => {
     })
     .toBe(1);
 });
+
+test('every page renders without a script error', async ({ browser }) => {
+  const page = await signUp(browser, 'pages-e2e@example.com');
+  await joinAs(page, 'Smith');
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const paths = [
+    '/play',
+    '/craft',
+    '/inventory',
+    '/market',
+    '/market/coal',
+    '/trades',
+    '/guild',
+    '/chat',
+    '/chat?channel=guild',
+    '/feed',
+    '/world',
+    '/settings',
+    '/watch',
+    '/hall-of-fame',
+    '/terms',
+    '/privacy',
+  ];
+  for (const p of paths) {
+    await page.goto(p);
+    await expect(page.locator('main h1').first()).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});

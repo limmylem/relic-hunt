@@ -73,6 +73,18 @@ describe('season join and actions', () => {
     expect((await c.post('/api/season/join', { role: 'smith' })).status).toBe(409);
   });
 
+  it('marks own-role recipes as known and hides other roles until revealed', async () => {
+    await liveSeason(t);
+    const c = await makeUser(t, 'Rue');
+    await join(c, 'smith');
+    const { recipes } = expectOk(await c.get('/api/recipes'));
+    const mine = recipes.filter((r: any) => r.role === 'smith' && r.tier < 4);
+    expect(mine.length).toBeGreaterThan(0);
+    expect(mine.every((r: any) => r.revealed)).toBe(true);
+    const others = recipes.filter((r: any) => r.role !== 'smith' && r.tier < 4);
+    expect(others.every((r: any) => !r.revealed)).toBe(true);
+  });
+
   it('gathers lazily on read and via the job, using server RNG', async () => {
     await liveSeason(t);
     const c = await makeUser(t, 'Cy');

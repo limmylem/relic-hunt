@@ -3,7 +3,12 @@ import type { Env } from '../../env';
 import type { FastifyBaseLogger } from 'fastify';
 
 /** Send a magic link by SMTP, or log it when SMTP is not configured (dev). */
-export async function sendMagicLink(env: Env, log: FastifyBaseLogger, email: string, link: string): Promise<void> {
+export async function sendMagicLink(
+  env: Env,
+  log: FastifyBaseLogger,
+  email: string,
+  link: string,
+): Promise<void> {
   if (!env.SMTP_URL) {
     log.info({ email, link }, 'magic link (SMTP not configured)');
     return;

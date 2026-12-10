@@ -12,7 +12,10 @@ export type SeasonRow = typeof seasons.$inferSelect;
 /** Season definitions are immutable once created, so cache them forever. */
 const defCache = new Map<string, { def: SeasonDefinition; idx: SeasonIndex }>();
 
-export function seasonDef(season: Pick<SeasonRow, 'id' | 'definition'>): { def: SeasonDefinition; idx: SeasonIndex } {
+export function seasonDef(season: Pick<SeasonRow, 'id' | 'definition'>): {
+  def: SeasonDefinition;
+  idx: SeasonIndex;
+} {
   let hit = defCache.get(season.id);
   if (!hit) {
     hit = { def: season.definition, idx: indexSeason(season.definition) };
@@ -25,9 +28,19 @@ const ACTIVE: SeasonStatus[] = ['registration', 'live', 'ritual', 'paused'];
 
 /** The season players interact with right now, or the next/last one. */
 export async function currentSeason(db: DbOrTx): Promise<SeasonRow | null> {
-  const [active] = await db.select().from(seasons).where(inArray(seasons.status, ACTIVE)).orderBy(desc(seasons.number)).limit(1);
+  const [active] = await db
+    .select()
+    .from(seasons)
+    .where(inArray(seasons.status, ACTIVE))
+    .orderBy(desc(seasons.number))
+    .limit(1);
   if (active) return active;
-  const [scheduled] = await db.select().from(seasons).where(eq(seasons.status, 'scheduled')).orderBy(seasons.startsAt).limit(1);
+  const [scheduled] = await db
+    .select()
+    .from(seasons)
+    .where(eq(seasons.status, 'scheduled'))
+    .orderBy(seasons.startsAt)
+    .limit(1);
   if (scheduled) return scheduled;
   const [last] = await db.select().from(seasons).orderBy(desc(seasons.number)).limit(1);
   return last ?? null;
@@ -48,11 +61,13 @@ export async function lockSeason(tx: Tx, id: string): Promise<SeasonRow> {
 
 export function assertPlayable(season: SeasonRow): void {
   if (season.status === 'paused') throw conflict('The season is paused');
-  if (season.status !== 'live' && season.status !== 'ritual') throw conflict('The season is not live');
+  if (season.status !== 'live' && season.status !== 'ritual')
+    throw conflict('The season is not live');
 }
 
 export function assertJoinable(season: SeasonRow): void {
-  if (!['registration', 'live', 'ritual'].includes(season.status)) throw conflict('Registration is closed');
+  if (!['registration', 'live', 'ritual'].includes(season.status))
+    throw conflict('Registration is closed');
 }
 
 export interface CreateSeasonOpts {
@@ -67,10 +82,13 @@ export interface CreateSeasonOpts {
 export async function createSeason(tx: Tx, opts: CreateSeasonOpts): Promise<SeasonRow> {
   const seed = opts.seed ?? randomToken(16);
   const def = generateSeason(seed, gameConfig);
-  const [{ next } = { next: 1 }] = await tx.select({ next: sql<number>`coalesce(max(${seasons.number}), 0)::int + 1` }).from(seasons);
+  const [{ next } = { next: 1 }] = await tx
+    .select({ next: sql<number>`coalesce(max(${seasons.number}), 0)::int + 1` })
+    .from(seasons);
   const now = clock.now();
   const registrationAt = opts.registrationAt ?? now;
-  const status: SeasonStatus = opts.startsAt <= now ? 'live' : registrationAt <= now ? 'registration' : 'scheduled';
+  const status: SeasonStatus =
+    opts.startsAt <= now ? 'live' : registrationAt <= now ? 'registration' : 'scheduled';
   const [row] = await tx
     .insert(seasons)
     .values({
@@ -112,7 +130,11 @@ export function publicSeason(s: SeasonRow) {
     endedAt: s.endedAt,
     relic: {
       name: def.relic.name,
-      components: def.relic.components.map((k) => ({ key: k, name: idx.items.get(k)!.name, role: idx.items.get(k)!.role })),
+      components: def.relic.components.map((k) => ({
+        key: k,
+        name: idx.items.get(k)!.name,
+        role: idx.items.get(k)!.role,
+      })),
     },
     antiStallTier: s.antiStallTier,
     pausedReason: s.pausedReason,

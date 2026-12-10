@@ -6,3 +6,4 @@ export * from './recipes';
 export * from './reveal';
 export * from './rng';
 export * from './time';
+export * from './sim/simulate';

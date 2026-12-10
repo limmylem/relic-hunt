@@ -86,7 +86,10 @@ export async function mutate<T>(
 }
 
 /** Same as mutate but for system jobs and admin scripts (no idempotency key). */
-export async function systemTx<T>(ctx: AppCtx, fn: (tx: Tx, after: After) => Promise<T>): Promise<T> {
+export async function systemTx<T>(
+  ctx: AppCtx,
+  fn: (tx: Tx, after: After) => Promise<T>,
+): Promise<T> {
   const effects: (() => void)[] = [];
   const value = await withTx(ctx.db, (tx) => fn(tx, (cb) => effects.push(cb)));
   for (const e of effects) {

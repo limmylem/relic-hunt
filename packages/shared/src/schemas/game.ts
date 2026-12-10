@@ -4,7 +4,11 @@ import { itemKeySchema, qtySchema } from './common';
 
 export const roleSchema = z.enum(ROLES);
 export const regionSchema = z.enum(REGIONS.map((r) => r.key) as [string, ...string[]]);
-const inviteCode = z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,16}$/);
+const inviteCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9]{4,16}$/);
 
 export const joinSeasonBody = z.object({
   role: roleSchema,
@@ -66,12 +70,24 @@ export const giftBody = z.object({
 });
 
 export const createGuildBody = z.object({
-  name: z.string().trim().min(3).max(24).regex(/^[A-Za-z0-9 '\-]+$/),
-  tag: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{2,5}$/),
+  name: z
+    .string()
+    .trim()
+    .min(3)
+    .max(24)
+    .regex(/^[A-Za-z0-9 '-]+$/),
+  tag: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{2,5}$/),
   description: z.string().trim().max(280).default(''),
 });
 export const guildInviteBody = z.object({ playerName: z.string().trim().min(1).max(40) });
-export const guildRankBody = z.object({ playerId: z.string().uuid(), rank: z.enum(['officer', 'member']) });
+export const guildRankBody = z.object({
+  playerId: z.string().uuid(),
+  rank: z.enum(['officer', 'member']),
+});
 export const guildKickBody = z.object({ playerId: z.string().uuid() });
 export const vaultBody = z.object({ line: tradeLine });
 

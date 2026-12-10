@@ -1,6 +1,6 @@
 # The Last Relic: Design Document
 
-*Working title; the display name lives in `config.game.title`.*
+_Working title; the display name lives in `config.game.title`._
 
 ## 1. Pitch
 
@@ -45,12 +45,12 @@ and the hall of fame updates.
 
 ### Roles
 
-| Role | Home raws | Perk |
-| --- | --- | --- |
-| Miner | Iron Ore, Stone, Crystal | Higher rare-find chance |
-| Explorer | Herbs, Timber, Lore Fragments | Sees world events early; can reveal clue hints |
-| Smith | Coal, Clay, Sand | Faster crafting, lower failure chance |
-| Trader | Salt, Cloth, Spice (via trade runs) | Lower market fees; can open escrow contracts and bulk orders |
+| Role     | Home raws                           | Perk                                                         |
+| -------- | ----------------------------------- | ------------------------------------------------------------ |
+| Miner    | Iron Ore, Stone, Crystal            | Higher rare-find chance                                      |
+| Explorer | Herbs, Timber, Lore Fragments       | Sees world events early; can reveal clue hints               |
+| Smith    | Coal, Clay, Sand                    | Faster crafting, lower failure chance                        |
+| Trader   | Salt, Cloth, Spice (via trade runs) | Lower market fees; can open escrow contracts and bulk orders |
 
 One role per player per season. One role change per season, at a high energy
 cost (`config.roles.changeEnergyCost`) plus Gold (`config.economy.sinks.roleChange`).
@@ -153,7 +153,7 @@ revealed by published clues. The full graph is admin-only.
 ## 8. Ledger and integrity
 
 - `ledger_entries` is append-only: `tx_id, holder, item_key | instance_id,
-  delta, reason, ref_type, ref_id, created_at`. Every movement writes a debit
+delta, reason, ref_type, ref_id, created_at`. Every movement writes a debit
   and a credit with the same `tx_id`. Per `tx_id` and item, deltas sum to zero.
 - `inventory_stacks` holds current quantities for non-system holders. It must
   equal the ledger sum for that holder and item.
@@ -178,7 +178,7 @@ countdown is broadcast, and on completion the Relic instance is minted, the
 season ends, standings freeze, the winner and contributors (anyone who crafted
 or held a component that went into the Relic) are recorded, and cosmetics are
 awarded (a one-of-one winner cosmetic and contributor badges).
-*Stretch goal (not built, marked in code): rival guilds contest the ritual.*
+_Stretch goal (not built, marked in code): rival guilds contest the ritual._
 
 **Reset**: all gameplay rows are season-scoped, so a new season starts empty.
 Accounts, cosmetics, achievements, friends and the hall of fame persist. The

@@ -32,7 +32,12 @@ export interface RepairCost {
 }
 
 /** Cost to restore `units` of an item (stack units, or 1 instance) to 100. */
-export function repairCost(tier: Tier, condition: number, units: number, config: GameConfig): RepairCost {
+export function repairCost(
+  tier: Tier,
+  condition: number,
+  units: number,
+  config: GameConfig,
+): RepairCost {
   const points = Math.max(0, Math.ceil(100 - condition));
   const d = config.economy.decay;
   const perPoint = tier === 3 ? d.repairGoldPerPoint.tier3 : d.repairGoldPerPoint.tier2;

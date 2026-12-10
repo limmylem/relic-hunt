@@ -16,6 +16,15 @@ export default tseslint.config(
     },
   },
   {
+    // Tests poke at loosely typed JSON responses; scripts print to the console.
+    files: ['**/test/**/*.ts', '**/*.test.ts', '**/e2e/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
+  {
+    files: ['packages/engine/src/sim/cli.ts', 'apps/server/src/scripts/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,

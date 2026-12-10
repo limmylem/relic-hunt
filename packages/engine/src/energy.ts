@@ -38,14 +38,24 @@ export function regenEnergy(
 }
 
 /** Catch-up bonus available at `now` (linear decay over `decayDays`). */
-export function availableBonus(state: EnergyState, now: Date, multiplier: number, config: GameConfig): number {
+export function availableBonus(
+  state: EnergyState,
+  now: Date,
+  multiplier: number,
+  config: GameConfig,
+): number {
   if (state.bonusGranted <= 0) return 0;
   const days = gameDaysBetween(state.joinedAt, now, multiplier);
   const remainingFraction = Math.max(0, 1 - days / config.energy.catchUp.decayDays);
   return Math.max(0, Math.floor(state.bonusGranted * remainingFraction) - state.bonusSpent);
 }
 
-export function viewEnergy(state: EnergyState, now: Date, multiplier: number, config: GameConfig): EnergyView {
+export function viewEnergy(
+  state: EnergyState,
+  now: Date,
+  multiplier: number,
+  config: GameConfig,
+): EnergyView {
   const energy = regenEnergy(state.energy, state.updatedAt, now, multiplier, config);
   const bonus = availableBonus(state, now, multiplier, config);
   const max = config.energy.max;

@@ -19,7 +19,10 @@ const SAFE = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export async function buildApp(env: Env, db: Db): Promise<{ app: FastifyInstance; ctx: AppCtx }> {
   const app = Fastify({
-    logger: env.NODE_ENV === 'test' ? false : { level: env.LOG_LEVEL, redact: ['req.headers.cookie', 'req.headers["x-csrf-token"]'] },
+    logger:
+      env.NODE_ENV === 'test'
+        ? false
+        : { level: env.LOG_LEVEL, redact: ['req.headers.cookie', 'req.headers["x-csrf-token"]'] },
     trustProxy: true,
     bodyLimit: 64 * 1024,
   });
@@ -45,8 +48,13 @@ export async function buildApp(env: Env, db: Db): Promise<{ app: FastifyInstance
       flagged: row.user.flagged,
     };
     req.csrfToken = row.session.csrfToken;
-    if (!SAFE.has(req.method) && req.url.startsWith('/api/') && !req.url.startsWith('/api/webhooks/')) {
-      if (req.headers['x-csrf-token'] !== row.session.csrfToken) throw forbidden('Missing or invalid CSRF token');
+    if (
+      !SAFE.has(req.method) &&
+      req.url.startsWith('/api/') &&
+      !req.url.startsWith('/api/webhooks/')
+    ) {
+      if (req.headers['x-csrf-token'] !== row.session.csrfToken)
+        throw forbidden('Missing or invalid CSRF token');
     }
   });
 
@@ -61,11 +69,15 @@ export async function buildApp(env: Env, db: Db): Promise<{ app: FastifyInstance
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof AppError) {
-      return reply.status(err.status).send({ error: err.code, message: err.message, details: err.details });
+      return reply
+        .status(err.status)
+        .send({ error: err.code, message: err.message, details: err.details });
     }
-    if (err instanceof ZodError) return reply.status(400).send({ error: 'bad_request', message: 'Invalid input' });
+    if (err instanceof ZodError)
+      return reply.status(400).send({ error: 'bad_request', message: 'Invalid input' });
     const status = (err as { statusCode?: number }).statusCode;
-    if (status && status < 500) return reply.status(status).send({ error: 'request_error', message: (err as Error).message });
+    if (status && status < 500)
+      return reply.status(status).send({ error: 'request_error', message: (err as Error).message });
     req.log.error({ err }, 'unhandled error');
     reportError(env, err, { url: req.url });
     return reply.status(500).send({ error: 'internal', message: 'Something went wrong' });

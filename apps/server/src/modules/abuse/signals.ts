@@ -29,7 +29,13 @@ export async function recordSignals(
     const others = await db
       .selectDistinct({ userId: userSignals.userId })
       .from(userSignals)
-      .where(and(eq(userSignals.kind, kind), eq(userSignals.valueHash, valueHash), ne(userSignals.userId, userId)));
+      .where(
+        and(
+          eq(userSignals.kind, kind),
+          eq(userSignals.valueHash, valueHash),
+          ne(userSignals.userId, userId),
+        ),
+      );
     if (others.length + 1 >= gameConfig.antiAbuse.sharedSignalThreshold && others.length > 0) {
       const ids = [userId, ...others.map((o) => o.userId)];
       const newlyFlagged = await db

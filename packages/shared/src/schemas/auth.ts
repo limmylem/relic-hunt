@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 export const magicLinkRequest = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
-  inviteCode: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{4,16}$/).optional(),
+  inviteCode: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9]{4,16}$/)
+    .optional(),
 });
 export type MagicLinkRequest = z.infer<typeof magicLinkRequest>;
 

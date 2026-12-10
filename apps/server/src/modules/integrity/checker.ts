@@ -64,13 +64,21 @@ export async function runInvariants(ctx: AppCtx, seasonId: string): Promise<Inva
   const results: InvariantResult[] = [];
   for (const [name, q] of Object.entries(CHECKS)) {
     const res = await ctx.db.execute(q(seasonId));
-    results.push({ name, ok: res.rows.length === 0, violations: res.rows.length, sample: res.rows.slice(0, 5) });
+    results.push({
+      name,
+      ok: res.rows.length === 0,
+      violations: res.rows.length,
+      sample: res.rows.slice(0, 5),
+    });
   }
   return results;
 }
 
 /** Run all checks; on failure record an alert and pause the season. */
-export async function checkAndPause(ctx: AppCtx, seasonId: string): Promise<{ ok: boolean; results: InvariantResult[] }> {
+export async function checkAndPause(
+  ctx: AppCtx,
+  seasonId: string,
+): Promise<{ ok: boolean; results: InvariantResult[] }> {
   const results = await runInvariants(ctx, seasonId);
   const failed = results.filter((r) => !r.ok);
   if (failed.length === 0) return { ok: true, results };
@@ -78,10 +86,19 @@ export async function checkAndPause(ctx: AppCtx, seasonId: string): Promise<{ ok
   ctx.log.error({ failed }, message);
   await withTx(ctx.db, async (tx) => {
     await tx.insert(alerts).values({ kind: 'invariant', message, data: { failed } });
-    await tx.insert(auditLog).values({ action: 'season.auto_pause', target: seasonId, data: { failed: failed.map((f) => f.name) } });
+    await tx
+      .insert(auditLog)
+      .values({
+        action: 'season.auto_pause',
+        target: seasonId,
+        data: { failed: failed.map((f) => f.name) },
+      });
     const [s] = await tx.select().from(seasons).where(eq(seasons.id, seasonId)).for('update');
     if (s && ['live', 'ritual', 'registration'].includes(s.status)) {
-      await tx.update(seasons).set({ status: 'paused', statusBeforePause: s.status, pausedReason: message }).where(eq(seasons.id, seasonId));
+      await tx
+        .update(seasons)
+        .set({ status: 'paused', statusBeforePause: s.status, pausedReason: message })
+        .where(eq(seasons.id, seasonId));
     }
   });
   ctx.hub.broadcast({ type: 'season' });

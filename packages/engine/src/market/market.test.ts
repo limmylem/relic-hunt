@@ -4,7 +4,14 @@ import { matchOrder, marketFee, type BookOrder } from './matching';
 import { applyNpcFlow, decayDrift, npcQuote } from './npc';
 
 const t = (s: number) => new Date(1_700_000_000_000 + s * 1000);
-const sell = (id: string, price: number, qty: number, s = 0, playerId = `p-${id}`): BookOrder => ({ id, playerId, side: 'sell', price, qty, createdAt: t(s) });
+const sell = (id: string, price: number, qty: number, s = 0, playerId = `p-${id}`): BookOrder => ({
+  id,
+  playerId,
+  side: 'sell',
+  price,
+  qty,
+  createdAt: t(s),
+});
 
 describe('matchOrder', () => {
   it('fills best price first, then oldest, at maker price', () => {
@@ -18,12 +25,17 @@ describe('matchOrder', () => {
     expect(res.remaining).toBe(0);
   });
   it('does not cross worse prices', () => {
-    const res = matchOrder({ playerId: 'buyer', side: 'buy', price: 9, qty: 1 }, [sell('a', 10, 5)]);
+    const res = matchOrder({ playerId: 'buyer', side: 'buy', price: 9, qty: 1 }, [
+      sell('a', 10, 5),
+    ]);
     expect(res.fills).toEqual([]);
     expect(res.remaining).toBe(1);
   });
   it('skips self trades', () => {
-    const res = matchOrder({ playerId: 'me', side: 'buy', price: 20, qty: 2 }, [sell('a', 10, 5, 0, 'me'), sell('b', 11, 5)]);
+    const res = matchOrder({ playerId: 'me', side: 'buy', price: 20, qty: 2 }, [
+      sell('a', 10, 5, 0, 'me'),
+      sell('b', 11, 5),
+    ]);
     expect(res.fills.map((f) => f.makerOrderId)).toEqual(['b']);
   });
   it('sell side hits highest bids', () => {
@@ -32,7 +44,10 @@ describe('matchOrder', () => {
       { id: 'y', playerId: 'p2', side: 'buy', price: 9, qty: 1, createdAt: t(1) },
     ];
     const res = matchOrder({ playerId: 'me', side: 'sell', price: 8, qty: 2 }, bids);
-    expect(res.fills.map((f) => [f.makerOrderId, f.price])).toEqual([['y', 9], ['x', 8]]);
+    expect(res.fills.map((f) => [f.makerOrderId, f.price])).toEqual([
+      ['y', 9],
+      ['x', 8],
+    ]);
   });
   it('conserves quantity', () => {
     const book = Array.from({ length: 20 }, (_, i) => sell(`o${i}`, 5 + (i % 4), 1 + (i % 3), i));

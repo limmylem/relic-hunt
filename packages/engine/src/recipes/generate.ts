@@ -182,7 +182,10 @@ function buildComponents(
           item: c.key,
           qty: rng.int(rc.componentInputQty.min, rc.componentInputQty.max),
         })),
-        { item: rares[idx % rares.length]!, qty: rng.int(rc.componentRareQty.min, rc.componentRareQty.max) },
+        {
+          item: rares[idx % rares.length]!,
+          qty: rng.int(rc.componentRareQty.min, rc.componentRareQty.max),
+        },
       ],
       ...craftCost(config, 3),
     });
@@ -206,7 +209,11 @@ function priceCraftedItems(items: ItemType[], recipes: Recipe[], config: GameCon
 }
 
 /** Build one candidate season (may violate constraints). */
-export function buildCandidate(seed: string, attempt: number, config: GameConfig): SeasonDefinition {
+export function buildCandidate(
+  seed: string,
+  attempt: number,
+  config: GameConfig,
+): SeasonDefinition {
   const rng = createRng(`${seed}#${attempt}`);
   const theme = rng.pick(THEMES);
   const newName = nameFactory(rng, theme);

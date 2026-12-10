@@ -8,11 +8,16 @@ import { DAY_MS } from '@relic/engine';
 
 export const SESSION_COOKIE = 'relic_sid';
 
-export async function createSession(db: Db, userId: string): Promise<{ token: string; csrf: string; expiresAt: Date }> {
+export async function createSession(
+  db: Db,
+  userId: string,
+): Promise<{ token: string; csrf: string; expiresAt: Date }> {
   const token = randomToken();
   const csrf = randomToken(18);
   const expiresAt = new Date(clock.now().getTime() + gameConfig.sessions.ttlDays * DAY_MS);
-  await db.insert(sessions).values({ tokenHash: sha256(token), userId, csrfToken: csrf, expiresAt });
+  await db
+    .insert(sessions)
+    .values({ tokenHash: sha256(token), userId, csrfToken: csrf, expiresAt });
   return { token, csrf, expiresAt };
 }
 

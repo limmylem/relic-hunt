@@ -7,7 +7,9 @@ const t0 = new Date('2026-01-01T00:00:00Z');
 
 describe('decay', () => {
   it('loses configured percent per game day', () => {
-    expect(conditionAt(100, t0, new Date(t0.getTime() + 3 * DAY_MS), 1, gameConfig)).toBeCloseTo(97);
+    expect(conditionAt(100, t0, new Date(t0.getTime() + 3 * DAY_MS), 1, gameConfig)).toBeCloseTo(
+      97,
+    );
     expect(conditionAt(100, t0, new Date(t0.getTime() + DAY_MS), 10, gameConfig)).toBeCloseTo(90);
   });
   it('never goes below zero', () => {

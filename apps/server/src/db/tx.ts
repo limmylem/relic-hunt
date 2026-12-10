@@ -22,7 +22,9 @@ export async function withTx<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> 
       return await db.transaction(fn);
     } catch (err) {
       if (attempt < MAX_ATTEMPTS && RETRYABLE.has(pgCode(err) ?? '')) {
-        await new Promise((r) => setTimeout(r, 5 * attempt + Math.floor(attempt * 7 * (attempt % 3))));
+        await new Promise((r) =>
+          setTimeout(r, 5 * attempt + Math.floor(attempt * 7 * (attempt % 3))),
+        );
         continue;
       }
       throw err;

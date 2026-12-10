@@ -12,7 +12,12 @@ export interface NpcQuote {
  * moves with net NPC flow. `demand` (>= 1) comes from demand-surge events and
  * raises only what the NPC pays.
  */
-export function npcQuote(refValue: number, drift: number, demand: number, config: GameConfig): NpcQuote {
+export function npcQuote(
+  refValue: number,
+  drift: number,
+  demand: number,
+  config: GameConfig,
+): NpcQuote {
   const { spread } = config.economy.npc;
   const mid = refValue * (1 + drift);
   const buyPrice = Math.max(1, Math.floor(mid * (1 - spread) * demand));
@@ -24,7 +29,12 @@ export function npcQuote(refValue: number, drift: number, demand: number, config
  * New drift after the NPC trades `qty` units. When players sell to the NPC
  * (npcBought) the price falls; when they buy from it the price rises.
  */
-export function applyNpcFlow(drift: number, qty: number, npcBought: boolean, config: GameConfig): number {
+export function applyNpcFlow(
+  drift: number,
+  qty: number,
+  npcBought: boolean,
+  config: GameConfig,
+): number {
   const { driftPerUnit, maxDrift } = config.economy.npc;
   const next = drift + (npcBought ? -1 : 1) * qty * driftPerUnit;
   return Math.max(-maxDrift, Math.min(maxDrift, next));

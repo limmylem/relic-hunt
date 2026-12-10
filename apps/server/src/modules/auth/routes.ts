@@ -30,18 +30,32 @@ const deviceOf = (req: FastifyRequest): string | undefined => {
   return typeof d === 'string' && d.length <= 100 ? d : undefined;
 };
 
-async function finishLogin(ctx: AppCtx, req: FastifyRequest, reply: FastifyReply, userId: string, inviteCode?: string | null) {
+async function finishLogin(
+  ctx: AppCtx,
+  req: FastifyRequest,
+  reply: FastifyReply,
+  userId: string,
+  inviteCode?: string | null,
+) {
   const session = await createSession(ctx.db, userId);
   setSessionCookie(ctx, reply, session.token, session.expiresAt);
   await recordSignals(ctx.db, ctx.env.SIGNAL_SALT, userId, { ip: req.ip, device: deviceOf(req) });
   if (inviteCode) {
-    reply.setCookie(INVITE_COOKIE, inviteCode, { path: '/', sameSite: 'lax', maxAge: 7 * 24 * 3600 });
+    reply.setCookie(INVITE_COOKIE, inviteCode, {
+      path: '/',
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 3600,
+    });
   }
 }
 
 export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
-  const authRate = { rateLimit: { max: gameConfig.rateLimits.authPerMinute, timeWindow: '1 minute' } };
-  const adminEmails = ctx.env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  const authRate = {
+    rateLimit: { max: gameConfig.rateLimits.authPerMinute, timeWindow: '1 minute' },
+  };
+  const adminEmails = ctx.env.ADMIN_EMAILS.split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
 
   app.post('/api/auth/magic', { config: authRate }, async (req) => {
     const body = parse(magicLinkRequest, req.body);
@@ -50,7 +64,9 @@ export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
       tokenHash: sha256(token),
       email: body.email,
       inviteCode: body.inviteCode ?? null,
-      expiresAt: new Date(clock.now().getTime() + gameConfig.sessions.magicLinkTtlMinutes * MINUTE_MS),
+      expiresAt: new Date(
+        clock.now().getTime() + gameConfig.sessions.magicLinkTtlMinutes * MINUTE_MS,
+      ),
     });
     const link = `${ctx.env.PUBLIC_URL}/api/auth/magic/verify?token=${encodeURIComponent(token)}`;
     await sendMagicLink(ctx.env, ctx.log, body.email, link);
@@ -62,10 +78,20 @@ export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
     const [link] = await ctx.db
       .update(magicLinks)
       .set({ usedAt: clock.now() })
-      .where(and(eq(magicLinks.tokenHash, sha256(token)), isNull(magicLinks.usedAt), gt(magicLinks.expiresAt, clock.now())))
+      .where(
+        and(
+          eq(magicLinks.tokenHash, sha256(token)),
+          isNull(magicLinks.usedAt),
+          gt(magicLinks.expiresAt, clock.now()),
+        ),
+      )
       .returning();
     if (!link) return reply.redirect('/login?error=expired');
-    const { user } = await findOrCreateUser(ctx.db, { email: link.email, nameHint: link.email.split('@')[0]!, adminEmails });
+    const { user } = await findOrCreateUser(ctx.db, {
+      email: link.email,
+      nameHint: link.email.split('@')[0]!,
+      adminEmails,
+    });
     if (user.bannedAt || user.deletedAt) return reply.redirect('/login?error=blocked');
     await finishLogin(ctx, req, reply, user.id, link.inviteCode);
     return reply.redirect('/play');
@@ -75,8 +101,15 @@ export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
     if (!ctx.env.DISCORD_CLIENT_ID) throw badRequest('Discord login is not configured');
     const state = randomToken(16);
     const invite = (req.query as { invite?: string }).invite;
-    reply.setCookie('relic_oauth_state', state, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 600, secure: ctx.env.NODE_ENV === 'production' });
-    if (invite && /^[A-Z0-9]{4,16}$/.test(invite)) reply.setCookie(INVITE_COOKIE, invite, { path: '/', sameSite: 'lax', maxAge: 7 * 24 * 3600 });
+    reply.setCookie('relic_oauth_state', state, {
+      httpOnly: true,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 600,
+      secure: ctx.env.NODE_ENV === 'production',
+    });
+    if (invite && /^[A-Z0-9]{4,16}$/.test(invite))
+      reply.setCookie(INVITE_COOKIE, invite, { path: '/', sameSite: 'lax', maxAge: 7 * 24 * 3600 });
     const params = new URLSearchParams({
       client_id: ctx.env.DISCORD_CLIENT_ID,
       redirect_uri: `${ctx.env.PUBLIC_URL}/api/auth/discord/callback`,
@@ -89,8 +122,10 @@ export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
 
   app.get('/api/auth/discord/callback', { config: authRate }, async (req, reply) => {
     const q = req.query as { code?: string; state?: string };
-    if (!q.code || !q.state || q.state !== req.cookies['relic_oauth_state']) return reply.redirect('/login?error=state');
-    if (!ctx.env.DISCORD_CLIENT_ID || !ctx.env.DISCORD_CLIENT_SECRET) throw badRequest('Discord login is not configured');
+    if (!q.code || !q.state || q.state !== req.cookies['relic_oauth_state'])
+      return reply.redirect('/login?error=state');
+    if (!ctx.env.DISCORD_CLIENT_ID || !ctx.env.DISCORD_CLIENT_SECRET)
+      throw badRequest('Discord login is not configured');
     const tokenRes = await fetch('https://discord.com/api/oauth2/token', {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -104,10 +139,16 @@ export function authRoutes(app: FastifyInstance, ctx: AppCtx): void {
     });
     if (!tokenRes.ok) return reply.redirect('/login?error=discord');
     const { access_token } = (await tokenRes.json()) as { access_token: string };
-    const meRes = await fetch('https://discord.com/api/users/@me', { headers: { authorization: `Bearer ${access_token}` } });
+    const meRes = await fetch('https://discord.com/api/users/@me', {
+      headers: { authorization: `Bearer ${access_token}` },
+    });
     if (!meRes.ok) return reply.redirect('/login?error=discord');
     const me = (await meRes.json()) as { id: string; username: string };
-    const { user } = await findOrCreateUser(ctx.db, { discordId: me.id, nameHint: me.username, adminEmails });
+    const { user } = await findOrCreateUser(ctx.db, {
+      discordId: me.id,
+      nameHint: me.username,
+      adminEmails,
+    });
     if (user.bannedAt || user.deletedAt) return reply.redirect('/login?error=blocked');
     await finishLogin(ctx, req, reply, user.id, null);
     reply.clearCookie('relic_oauth_state', { path: '/' });

@@ -10,7 +10,10 @@ import { eq } from 'drizzle-orm';
 
 export function tradeRoutes(app: FastifyInstance, ctx: AppCtx): void {
   const notifyPlayer = async (playerId: string) => {
-    const [p] = await ctx.db.select({ userId: players.userId }).from(players).where(eq(players.id, playerId));
+    const [p] = await ctx.db
+      .select({ userId: players.userId })
+      .from(players)
+      .where(eq(players.id, playerId));
     if (p) ctx.hub.toUser(p.userId, { type: 'trade' });
   };
 
@@ -50,7 +53,10 @@ export function tradeRoutes(app: FastifyInstance, ctx: AppCtx): void {
       const user = requireUser(req);
       return mutate(ctx, req, async (tx, after) => {
         const pc = await lockPlayerCtx(tx, user.id);
-        const trade = await closeTrade(tx, pc.season, id, clock.now(), { playerId: pc.player.id, status: action === 'cancel' ? 'cancelled' : 'declined' });
+        const trade = await closeTrade(tx, pc.season, id, clock.now(), {
+          playerId: pc.player.id,
+          status: action === 'cancel' ? 'cancelled' : 'declined',
+        });
         after(() => void notifyPlayer(action === 'cancel' ? trade.toPlayerId : trade.fromPlayerId));
         return { ok: true };
       });

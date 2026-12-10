@@ -25,7 +25,8 @@ describe('generateSeason', () => {
     // Solvable and acyclic.
     expect(topoOrder(idx)).not.toBeNull();
     // No role can make the relic alone.
-    for (const role of ROLES) expect(soloProducible(idx, def.rareSources, role).has('relic')).toBe(false);
+    for (const role of ROLES)
+      expect(soloProducible(idx, def.rareSources, role).has('relic')).toBe(false);
     // Every role owns a component.
     for (const role of ROLES) {
       expect(def.relic.components.some((c) => producerRole(idx, c) === role)).toBe(true);
@@ -33,7 +34,11 @@ describe('generateSeason', () => {
     // Each component: intermediates from >= 2 roles, plus a rare.
     for (const c of def.relic.components) {
       const r = idx.recipes.get(c)!;
-      const roles = new Set(r.inputs.filter((i) => idx.items.get(i.item)!.tier === 2).map((i) => producerRole(idx, i.item)));
+      const roles = new Set(
+        r.inputs
+          .filter((i) => idx.items.get(i.item)!.tier === 2)
+          .map((i) => producerRole(idx, i.item)),
+      );
       expect(roles.size).toBeGreaterThanOrEqual(2);
       expect(r.inputs.some((i) => idx.items.get(i.item)!.rare)).toBe(true);
     }
@@ -96,8 +101,13 @@ describe('validateSeason', () => {
     const idx = indexSeason(def);
     const comp = def.recipes.find((r) => r.tier === 3)!;
     const first = comp.inputs.find((i) => idx.items.get(i.item)!.tier === 2)!;
-    const sameRole = def.items.filter((i) => i.tier === 2 && i.role === idx.items.get(first.item)!.role);
-    comp.inputs = [...sameRole.slice(0, 2).map((i) => ({ item: i.key, qty: 1 })), ...comp.inputs.filter((i) => idx.items.get(i.item)!.rare)];
+    const sameRole = def.items.filter(
+      (i) => i.tier === 2 && i.role === idx.items.get(first.item)!.role,
+    );
+    comp.inputs = [
+      ...sameRole.slice(0, 2).map((i) => ({ item: i.key, qty: 1 })),
+      ...comp.inputs.filter((i) => idx.items.get(i.item)!.rare),
+    ];
     expect(validateSeason(def, loose).join()).toMatch(/< 2 roles/);
   });
 });

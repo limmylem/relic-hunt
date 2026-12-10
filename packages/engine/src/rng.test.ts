@@ -5,7 +5,9 @@ describe('rng', () => {
   it('is reproducible', () => {
     const a = createRng('s');
     const b = createRng('s');
-    expect(Array.from({ length: 5 }, () => a.next())).toEqual(Array.from({ length: 5 }, () => b.next()));
+    expect(Array.from({ length: 5 }, () => a.next())).toEqual(
+      Array.from({ length: 5 }, () => b.next()),
+    );
   });
   it('int stays in range and covers it', () => {
     const r = createRng('range');

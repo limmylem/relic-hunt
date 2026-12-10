@@ -15,7 +15,7 @@ The full design is in `docs/DESIGN.md`; decisions made along the way are in
    quantities or randomness. All RNG is server-side and seeded.
 4. **Every movement of items or Gold goes through the ledger**
    (`apps/server/src/ledger/`) inside a DB transaction. Never `UPDATE
-   inventory_stacks` or `item_instances.holder` directly anywhere else.
+inventory_stacks` or `item_instances.holder` directly anywhere else.
 5. Never put game rules in `apps/web`. The web app only renders server state.
 
 ## Layout
@@ -78,16 +78,16 @@ Server integration tests use `TEST_DATABASE_URL` (default
 
 ## Where things are
 
-| Concern | Location |
-| --- | --- |
-| Tunables | `packages/shared/src/config/` |
-| Recipe generator + constraints | `packages/engine/src/recipes/` |
-| Energy, actions, yields, decay | `packages/engine/src/{energy,actions,decay}.ts` |
-| Market matching, NPC pricing | `packages/engine/src/market/` |
-| Balancing simulator | `packages/engine/src/sim/` |
-| DB schema + migrations | `apps/server/src/db/schema.ts`, `apps/server/drizzle/` |
-| Ledger | `apps/server/src/ledger/` |
-| Feature modules (routes + services) | `apps/server/src/modules/<feature>/` |
-| Background jobs | `apps/server/src/jobs/` |
-| Invariant checker | `apps/server/src/modules/integrity/` |
-| Web pages | `apps/web/src/pages/` |
+| Concern                             | Location                                               |
+| ----------------------------------- | ------------------------------------------------------ |
+| Tunables                            | `packages/shared/src/config/`                          |
+| Recipe generator + constraints      | `packages/engine/src/recipes/`                         |
+| Energy, actions, yields, decay      | `packages/engine/src/{energy,actions,decay}.ts`        |
+| Market matching, NPC pricing        | `packages/engine/src/market/`                          |
+| Balancing simulator                 | `packages/engine/src/sim/`                             |
+| DB schema + migrations              | `apps/server/src/db/schema.ts`, `apps/server/drizzle/` |
+| Ledger                              | `apps/server/src/ledger/`                              |
+| Feature modules (routes + services) | `apps/server/src/modules/<feature>/`                   |
+| Background jobs                     | `apps/server/src/jobs/`                                |
+| Invariant checker                   | `apps/server/src/modules/integrity/`                   |
+| Web pages                           | `apps/web/src/pages/`                                  |

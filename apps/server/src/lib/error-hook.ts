@@ -6,7 +6,10 @@ import type { Env } from '../env';
  */
 export function reportError(env: Env, err: unknown, context: Record<string, unknown> = {}): void {
   if (!env.ERROR_WEBHOOK_URL) return;
-  const e = err instanceof Error ? { name: err.name, message: err.message, stack: err.stack } : { message: String(err) };
+  const e =
+    err instanceof Error
+      ? { name: err.name, message: err.message, stack: err.stack }
+      : { message: String(err) };
   fetch(env.ERROR_WEBHOOK_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

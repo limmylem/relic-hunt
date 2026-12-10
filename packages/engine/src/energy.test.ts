@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { gameConfig } from '@relic/shared';
-import { availableBonus, catchUpBonus, grantEnergy, regenEnergy, spendEnergy, viewEnergy, type EnergyState } from './energy';
+import {
+  availableBonus,
+  catchUpBonus,
+  grantEnergy,
+  regenEnergy,
+  spendEnergy,
+  viewEnergy,
+  type EnergyState,
+} from './energy';
 import { DAY_MS, MINUTE_MS } from './time';
 
 const t0 = new Date('2026-01-01T00:00:00Z');

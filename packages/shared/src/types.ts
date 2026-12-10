@@ -64,13 +64,7 @@ export interface SeasonDefinition {
 }
 
 export type SeasonStatus =
-  | 'scheduled'
-  | 'registration'
-  | 'live'
-  | 'ritual'
-  | 'paused'
-  | 'ended'
-  | 'archived';
+  'scheduled' | 'registration' | 'live' | 'ritual' | 'paused' | 'ended' | 'archived';
 
 export type ActionKind = 'gather' | 'craft';
 export type ActionStatus = 'queued' | 'active' | 'done' | 'cancelled';

@@ -62,7 +62,7 @@ export const gameConfig = {
       yieldMin: 2,
       yieldMax: 5,
       /** Base chance of finding one rare variant of the gathered raw. */
-      rareChance: 0.03,
+      rareChance: 0.015,
       /** Miner perk multiplies rare chance. */
       minerRareMultiplier: 1.6,
       /**
@@ -70,7 +70,7 @@ export const gameConfig = {
        * this role (see recipe generator `rareSources`). Keeps rares obtainable
        * by at least two roles.
        */
-      strayRareChance: 0.012,
+      strayRareChance: 0.006,
       /** Trader "trade runs" take a little longer but yield a bit more. */
       traderDurationMultiplier: 1.2,
       traderYieldBonus: 1,
@@ -95,17 +95,17 @@ export const gameConfig = {
     /** Raw inputs per intermediate recipe (count of distinct raws). */
     intermediateInputs: { min: 2, max: 3 },
     /** Quantity of each raw input. */
-    intermediateInputQty: { min: 2, max: 4 },
+    intermediateInputQty: { min: 3, max: 5 },
     /** Intermediate inputs per component (distinct). */
     componentInputs: { min: 2, max: 3 },
     componentInputQty: { min: 1, max: 3 },
-    /** Rare raws needed per component (always one distinct rare). */
-    componentRareQty: { min: 1, max: 2 },
+    /** Units of the one rare raw each component needs (tuned with the simulator, M10). */
+    componentRareQty: { min: 2, max: 3 },
     /**
      * Allowed band for the Relic's total raw cost (sum over the expanded tree,
      * excluding rares). Tuned with the simulator so seasons land near target.
      */
-    rawCostBand: { min: 260, max: 420 },
+    rawCostBand: { min: 360, max: 560 },
     /** Generator retries before giving up. */
     maxAttempts: 200,
   },
@@ -137,9 +137,9 @@ export const gameConfig = {
     },
     npc: {
       /** NPC sells at reference * (1 + spread), buys at reference * (1 - spread). */
-      spread: 0.35,
+      spread: 0.4,
       /** Units the NPC will buy and sell per item per (game) day. */
-      dailyVolume: 60,
+      dailyVolume: 40,
       /** Price drift per unit of net NPC flow, as a fraction of reference. */
       driftPerUnit: 0.002,
       /** Drift is clamped to this fraction either way. */

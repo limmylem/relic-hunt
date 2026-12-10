@@ -31,7 +31,15 @@ export function ledgerCtx(
   multiplier: number,
   ref?: { type: string; id: string },
 ): LedgerCtx {
-  return { seasonId, txId: randomUUID(), reason, refType: ref?.type, refId: ref?.id, now, multiplier };
+  return {
+    seasonId,
+    txId: randomUUID(),
+    reason,
+    refType: ref?.type,
+    refId: ref?.id,
+    now,
+    multiplier,
+  };
 }
 
 interface StackRow {
@@ -89,7 +97,8 @@ export interface MoveStackArgs {
 }
 
 /** Condition decays only for decaying items; Gold and raws stay at 100. */
-const decays = (item: string): boolean => item !== GOLD && (item.startsWith('i_') || item.startsWith('c_'));
+const decays = (item: string): boolean =>
+  item !== GOLD && (item.startsWith('i_') || item.startsWith('c_'));
 
 /**
  * Move `qty` of a stackable item. Throws 409 if the source lacks it. Returns
@@ -97,7 +106,8 @@ const decays = (item: string): boolean => item !== GOLD && (item.startsWith('i_'
  */
 export async function moveStack(tx: Tx, ctx: LedgerCtx, args: MoveStackArgs): Promise<number> {
   const { from, to, item, qty } = args;
-  if (!Number.isInteger(qty) || qty <= 0) throw new AppError(400, 'bad_qty', 'Quantity must be a positive integer');
+  if (!Number.isInteger(qty) || qty <= 0)
+    throw new AppError(400, 'bad_qty', 'Quantity must be a positive integer');
   if (from === to) throw new AppError(400, 'same_holder', 'Cannot move to the same holder');
   if (isSystem(from) && isSystem(to)) throw new Error('system to system move');
 
@@ -108,7 +118,11 @@ export async function moveStack(tx: Tx, ctx: LedgerCtx, args: MoveStackArgs): Pr
   const src = rows.get(from);
   if (src) {
     if (src.qty < qty) {
-      throw conflict(`Not enough ${item}: have ${src.qty}, need ${qty}`, { item, have: src.qty, need: qty });
+      throw conflict(`Not enough ${item}: have ${src.qty}, need ${qty}`, {
+        item,
+        have: src.qty,
+        need: qty,
+      });
     }
     movedCondition = decays(item)
       ? conditionAt(src.condition, src.conditionUpdatedAt, ctx.now, ctx.multiplier, decayCfg)
@@ -142,8 +156,28 @@ export async function moveStack(tx: Tx, ctx: LedgerCtx, args: MoveStackArgs): Pr
   }
 
   await tx.insert(ledgerEntries).values([
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: from, itemKey: item, delta: -qty, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: to, itemKey: item, delta: qty, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: from,
+      itemKey: item,
+      delta: -qty,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: to,
+      itemKey: item,
+      delta: qty,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
   ]);
   return movedCondition;
 }
@@ -167,9 +201,11 @@ export async function moveInstance(
   args: { instanceId: string; from: Holder; to: Holder },
 ): Promise<void> {
   const [inst] = await lockInstances(tx, [args.instanceId]);
-  if (!inst || inst.seasonId !== ctx.seasonId) throw new AppError(404, 'not_found', 'Item not found');
+  if (!inst || inst.seasonId !== ctx.seasonId)
+    throw new AppError(404, 'not_found', 'Item not found');
   if (inst.holder !== args.from) throw conflict('You no longer hold that item');
-  if (args.from === args.to) throw new AppError(400, 'same_holder', 'Cannot move to the same holder');
+  if (args.from === args.to)
+    throw new AppError(400, 'same_holder', 'Cannot move to the same holder');
   const step: ProvenanceStep = { holder: args.to, at: ctx.now.toISOString(), reason: ctx.reason };
   await tx
     .update(itemInstances)
@@ -180,8 +216,30 @@ export async function moveInstance(
     })
     .where(eq(itemInstances.id, inst.id));
   await tx.insert(ledgerEntries).values([
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: args.from, itemKey: inst.itemKey, instanceId: inst.id, delta: -1, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: args.to, itemKey: inst.itemKey, instanceId: inst.id, delta: 1, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: args.from,
+      itemKey: inst.itemKey,
+      instanceId: inst.id,
+      delta: -1,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: args.to,
+      itemKey: inst.itemKey,
+      instanceId: inst.id,
+      delta: 1,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
   ]);
 }
 
@@ -206,8 +264,30 @@ export async function mintInstance(
     .returning({ id: itemInstances.id });
   if (!inst) throw new Error('mint failed');
   await tx.insert(ledgerEntries).values([
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: from, itemKey: args.item, instanceId: inst.id, delta: -1, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
-    { seasonId: ctx.seasonId, txId: ctx.txId, holder: args.to, itemKey: args.item, instanceId: inst.id, delta: 1, reason: ctx.reason, refType: ctx.refType, refId: ctx.refId, createdAt: ctx.now },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: from,
+      itemKey: args.item,
+      instanceId: inst.id,
+      delta: -1,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
+    {
+      seasonId: ctx.seasonId,
+      txId: ctx.txId,
+      holder: args.to,
+      itemKey: args.item,
+      instanceId: inst.id,
+      delta: 1,
+      reason: ctx.reason,
+      refType: ctx.refType,
+      refId: ctx.refId,
+      createdAt: ctx.now,
+    },
   ]);
   return inst.id;
 }
@@ -215,9 +295,20 @@ export async function mintInstance(
 /** Read balances for a holder (no lock). */
 export async function balancesOf(tx: Tx, seasonId: string, h: Holder) {
   return tx
-    .select({ itemKey: inventoryStacks.itemKey, qty: inventoryStacks.qty, condition: inventoryStacks.condition, conditionUpdatedAt: inventoryStacks.conditionUpdatedAt })
+    .select({
+      itemKey: inventoryStacks.itemKey,
+      qty: inventoryStacks.qty,
+      condition: inventoryStacks.condition,
+      conditionUpdatedAt: inventoryStacks.conditionUpdatedAt,
+    })
     .from(inventoryStacks)
-    .where(and(eq(inventoryStacks.seasonId, seasonId), eq(inventoryStacks.holder, h), sql`${inventoryStacks.qty} > 0`));
+    .where(
+      and(
+        eq(inventoryStacks.seasonId, seasonId),
+        eq(inventoryStacks.holder, h),
+        sql`${inventoryStacks.qty} > 0`,
+      ),
+    );
 }
 
 /** Units counted against capacity (all stacks except Gold, plus instances). */
@@ -225,7 +316,13 @@ export async function usedCapacity(tx: Tx, seasonId: string, h: Holder): Promise
   const [stacks] = await tx
     .select({ n: sql<number>`coalesce(sum(${inventoryStacks.qty}), 0)::int` })
     .from(inventoryStacks)
-    .where(and(eq(inventoryStacks.seasonId, seasonId), eq(inventoryStacks.holder, h), sql`${inventoryStacks.itemKey} <> ${GOLD}`));
+    .where(
+      and(
+        eq(inventoryStacks.seasonId, seasonId),
+        eq(inventoryStacks.holder, h),
+        sql`${inventoryStacks.itemKey} <> ${GOLD}`,
+      ),
+    );
   const [inst] = await tx
     .select({ n: sql<number>`count(*)::int` })
     .from(itemInstances)
@@ -234,7 +331,16 @@ export async function usedCapacity(tx: Tx, seasonId: string, h: Holder): Promise
 }
 
 /** Throws if the holder is over `capacity` (call after crediting a player). */
-export async function assertCapacity(tx: Tx, seasonId: string, h: Holder, capacity: number): Promise<void> {
+export async function assertCapacity(
+  tx: Tx,
+  seasonId: string,
+  h: Holder,
+  capacity: number,
+): Promise<void> {
   const used = await usedCapacity(tx, seasonId, h);
-  if (used > capacity) throw conflict(`Inventory full (${used}/${capacity}). Sell, use or upgrade storage.`, { used, capacity });
+  if (used > capacity)
+    throw conflict(`Inventory full (${used}/${capacity}). Sell, use or upgrade storage.`, {
+      used,
+      capacity,
+    });
 }

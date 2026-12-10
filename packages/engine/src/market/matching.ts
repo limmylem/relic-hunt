@@ -38,7 +38,8 @@ export interface MatchResult {
 export function sortBook(orders: BookOrder[], makerSide: Side): BookOrder[] {
   return [...orders].sort((a, b) => {
     if (a.price !== b.price) return makerSide === 'sell' ? a.price - b.price : b.price - a.price;
-    if (a.createdAt.getTime() !== b.createdAt.getTime()) return a.createdAt.getTime() - b.createdAt.getTime();
+    if (a.createdAt.getTime() !== b.createdAt.getTime())
+      return a.createdAt.getTime() - b.createdAt.getTime();
     return a.id < b.id ? -1 : 1;
   });
 }

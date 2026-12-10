@@ -6,7 +6,17 @@ import { clock } from '../../lib/clock';
 import { conflict } from '../../lib/errors';
 import { mutate, parse, requireUser } from '../../lib/http';
 import { findPlayer, lockPlayerCtx } from '../players/context';
-import { assertMarketAccess, bookView, cancelOrder, marketSummary, myOrders, npcQuoteFor, npcTrade, placeOrder, priceHistory } from './service';
+import {
+  assertMarketAccess,
+  bookView,
+  cancelOrder,
+  marketSummary,
+  myOrders,
+  npcQuoteFor,
+  npcTrade,
+  placeOrder,
+  priceHistory,
+} from './service';
 import { players } from '../../db/schema';
 import { inArray } from 'drizzle-orm';
 
@@ -21,7 +31,10 @@ export function marketRoutes(app: FastifyInstance, ctx: AppCtx): void {
 
   app.get('/api/market', async (req) => {
     const { season, player } = await load(req);
-    return { summary: await marketSummary(ctx.db, season.id), myOrders: player ? await myOrders(ctx.db, player.id) : [] };
+    return {
+      summary: await marketSummary(ctx.db, season.id),
+      myOrders: player ? await myOrders(ctx.db, player.id) : [],
+    };
   });
 
   app.get('/api/market/:item', async (req) => {
@@ -37,7 +50,10 @@ export function marketRoutes(app: FastifyInstance, ctx: AppCtx): void {
 
   const notifyMakers = (makers: string[]) => async () => {
     if (makers.length === 0) return;
-    const rows = await ctx.db.select({ userId: players.userId }).from(players).where(inArray(players.id, makers));
+    const rows = await ctx.db
+      .select({ userId: players.userId })
+      .from(players)
+      .where(inArray(players.id, makers));
     for (const r of rows) ctx.hub.toUser(r.userId, { type: 'market_fill' });
   };
 

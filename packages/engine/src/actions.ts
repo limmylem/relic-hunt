@@ -47,22 +47,28 @@ export interface GatherInput {
 /** Resolve a gather. Server-side only; `rng` is seeded from the action id. */
 export function resolveGather(rng: Rng, input: GatherInput, config: GameConfig): ItemDelta[] {
   const g = config.actions.gather;
-  if (!canGather(input.role, input.raw)) throw new Error(`${input.role} cannot gather ${input.raw}`);
+  if (!canGather(input.role, input.raw))
+    throw new Error(`${input.role} cannot gather ${input.raw}`);
   const region = REGIONS.find((r) => r.key === input.region);
   const regionBonus = region?.yieldBonus[input.raw] ?? 1;
   const base = rng.int(g.yieldMin, g.yieldMax) + (input.role === 'trader' ? g.traderYieldBonus : 0);
   const qty = Math.max(1, Math.round(base * regionBonus * input.modifiers.yieldMultiplier));
   const out: ItemDelta[] = [{ item: input.raw, qty }];
 
-  const rareMult = (input.role === 'miner' ? g.minerRareMultiplier : 1) * input.modifiers.rareMultiplier;
-  if (rng.chance(Math.min(1, g.rareChance * rareMult))) out.push({ item: rareKey(input.raw), qty: 1 });
+  const rareMult =
+    (input.role === 'miner' ? g.minerRareMultiplier : 1) * input.modifiers.rareMultiplier;
+  if (rng.chance(Math.min(1, g.rareChance * rareMult)))
+    out.push({ item: rareKey(input.raw), qty: 1 });
 
   // Stray finds: rares for which this role is the secondary source.
   const strays = Object.entries(input.rareSources)
     .filter(([, roles]) => roles.slice(1).includes(input.role))
     .map(([key]) => key)
     .sort();
-  if (strays.length > 0 && rng.chance(Math.min(1, g.strayRareChance * input.modifiers.rareMultiplier))) {
+  if (
+    strays.length > 0 &&
+    rng.chance(Math.min(1, g.strayRareChance * input.modifiers.rareMultiplier))
+  ) {
     out.push({ item: rng.pick(strays), qty: 1 });
   }
   return mergeDeltas(out);
@@ -71,7 +77,10 @@ export function resolveGather(rng: Rng, input: GatherInput, config: GameConfig):
 export function craftPlan(recipe: Recipe, role: Role, config: GameConfig): ActionPlan {
   const c = config.actions.craft;
   const mult = role === 'smith' ? c.smithDurationMultiplier : 1;
-  return { energyCost: recipe.energyCost, durationMinutes: Math.round(recipe.durationMinutes * mult) };
+  return {
+    energyCost: recipe.energyCost,
+    durationMinutes: Math.round(recipe.durationMinutes * mult),
+  };
 }
 
 export function canCraft(recipe: Recipe, role: Role): boolean {
@@ -94,7 +103,12 @@ export function failChance(role: Role, config: GameConfig): number {
   return c.failChance * (role === 'smith' ? c.smithFailMultiplier : 1);
 }
 
-export function resolveCraft(rng: Rng, recipe: Recipe, role: Role, config: GameConfig): CraftResult {
+export function resolveCraft(
+  rng: Rng,
+  recipe: Recipe,
+  role: Role,
+  config: GameConfig,
+): CraftResult {
   if (!rng.chance(failChance(role, config))) return { success: true, refunds: [] };
   const fraction = config.actions.craft.failRefundFraction;
   const refunds = recipe.inputs
